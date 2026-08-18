@@ -12,47 +12,139 @@ this system. Names of contacts do not appear on maps.
 
 ## The catalog
 
+Every entry is either **CARDED** (a card exists below) or **uncarded** with an
+honest pointer straight to where the truth lives. An uncarded noun is a noun
+that has not yet earned a card — never a phantom pointer to a card that does
+not exist.
+
 **Campaigns** (Marketing → Smart Campaigns; all built as custom Action Plan
 Templates — ⚠ see naming-collisions)
 - `PAI — Buyer Starter Kit` · `PAI — STR Checklist` · `PAI — Location Match`
   · `PAI — Condo vs House` · `PAI — Risk & Insurance` — five single-guide
-  intro drips (Day 2/6/11) → card: single-guide-campaigns (they share one
-  shape; one card covers the five)
-- `PAI — Multi-Guide` — the bundle intro drip → CARD BELOW
-- Null badge shells (one per state tag, zero actions) → CARD BELOW
+  intro drips, one shape × five → CARDED (one card covers the five)
+- `PAI — Multi-Guide` — the bundle intro drip → CARDED
+- Null badge shells (one per state tag, zero actions) → CARDED
 
 **State tags** (govern what automation MAY do; never written by the website)
-- `PAI-Manual-Nurture` — supreme override → card: manual-nurture
-- `PAI-Conversation-Active` — transition marker → card: conversation-active
-- `PAI-Multi-Guide-Active` / `-Completed` — bundle sub-state → card: mg-state
-- `PAI-Nurture-Completed` — permanent resolver → CARD BELOW
+- `PAI-Manual-Nurture` — supreme override → CARDED
+- `PAI-Nurture-Completed` — permanent resolver → CARDED
+- `PAI-Conversation-Active` — transition marker → uncarded; its life is fully
+  described in the conversation-transition ritual card below
+- `PAI-Multi-Guide-Active` / `-Completed` — bundle sub-state, written and
+  consumed by the Multi-Guide campaign → uncarded; see that campaign's card
 - `PAI-Transaction-Active` / `PAI-Past-Client` — representation & post-close
-  → card: transaction-tags
+  → uncarded (no transaction has exercised them yet; truth: vault state-machine
+  spec §State Machine, transitions 4–5)
 
 **Input tags** (written by the capture pipeline; record what the lead did)
-- `lead-magnet-*` (five) — guide-download records → card: lead-magnet-tags
-- `multi-guide` — the 2+-guides record → CARD BELOW
+- `multi-guide` — the 2+-guides record → CARDED
+- `lead-magnet-*` (five) — guide-download records; each is one campaign's
+  trigger → uncarded (truth: capture-pipeline card + trigger configs)
 - `source-*`, `campaign-*`, `interest-*`, `timeline-*`, `dispatch-opted-in`
-  — provenance and intent records → card: provenance-tags
+  — provenance and intent records; read by humans and smart lists, not by
+  triggers → uncarded (truth: the sync service's tag mapper)
 
 **Pipeline & records**
-- Website capture pipeline (forms → leads table → BoldTrail sync)
-  → card: capture-pipeline
-- The leads table — system of record; computes distinct-guide counts
-  → card: leads-table
-- The Dispatch audience (Resend segment) → card: dispatch-audience
+- Website capture pipeline (forms → leads table → CRM sync) → CARDED
+- The leads table — system of record → CARDED
+- The Dispatch audience (an email-platform segment fed by an opt-in checkbox)
+  → uncarded (truth: the newsletter client code; one operational rule — its
+  membership count gates the first newsletter send)
 
 **Docs & rituals** (the vault governs; the CRM obeys)
-- State machine spec — `operations/workflows/guide-magnet-nurture-sequences.md`
-  §State Machine → card: state-machine-doc
-- The 18 intro emails (copy v2.0), build checklist, six-tests run sheet,
-  manual roster → card: governing-docs
-- The conversation transition (three manual moves) → CARD BELOW (ritual)
+- The conversation transition (three manual moves) → CARDED (ritual)
+- State-machine spec, the 18 intro emails (copy v2.0), build checklist,
+  six-tests run sheet, manual roster → uncarded; these ARE sources — cards
+  cite them, so carding them would be photocopying the photocopier
+  (truth: `operations/workflows/` in the owner's vault)
 
-**Ghosts and leftovers** — CARDS BELOW. Every territory has them; mapping
+**Ghosts and leftovers** — CARDED below. Every territory has them; mapping
 them is the difference between a map and a brochure.
 
 ---
+
+## Card: the single-guide campaigns (one shape, five machines)
+
+```
+# CARD: single-guide campaigns (×5)
+Type: campaign
+Status: LIVE (clean enrollment observed twice — tests 1 and 4-part-1,
+  2026-08-14)
+What it is: Five parallel intro drips, one per guide, identical shape:
+  Advanced Trigger on the guide's lead-magnet input tag + FOUR cumulative
+  exclusions, then Day 2/6/11 emails, then an end action stamping
+  `PAI-Nurture-Completed`. Plain-personal sender, no designed template.
+Source: kvCore → Marketing → Smart Campaigns (the five `PAI — *` singles);
+  email copy in the vault sequences doc, Sequences 1–5.
+Moves when: a contact GAINS its trigger tag while carrying none of:
+  `PAI-Manual-Nurture`, `PAI-Conversation-Active`, `PAI-Nurture-Completed`,
+  `multi-guide`. Tags that pre-date campaign activation NEVER fire it.
+Hits: its end action writes the resolver tag other triggers read; its
+  enrollee appears in the Day-2 send clock (~48h from enrollment moment).
+Does not hit: its four siblings (a contact enrolls in the matching one
+  only) and any already-running enrollment (nothing evicts — removal is
+  manual). ⚠ exclusions must name the INPUT TAG `multi-guide`, not the
+  campaign — the builder's own build-day mistake.
+```
+
+## Card: the capture pipeline (where nouns are born)
+
+```
+# CARD: capture pipeline
+Type: pipeline
+Status: LIVE (in production since 2026-07-10; enrich-not-duplicate path
+  verified live 2026-07-21)
+What it is: Website forms → a row in the leads table FIRST (system of
+  record) → CRM contact create-or-enrich → slugged input tags + a dated
+  activity note. On a duplicate it ENRICHES (additive tags + note), never
+  duplicates. Computes the distinct-guide count and writes `multi-guide`
+  at 2+. Writes BOTH of the CRM's tag stores (⚠ naming-collisions:
+  hashtag vs tag — one word, two stores).
+Source: the site repo's sync service (lib/boldtrail/) and leads routes.
+Moves when: any form submits.
+Hits: input tags on contacts (its output IS the trigger fuel); the leads
+  table; the sync-problem queue (rows flagged unsynced).
+Does not hit: STATE tags — the pipeline never writes `PAI-*`, by law.
+  That namespace boundary is the whole state machine's integrity.
+```
+
+## Card: the leads table (system of record)
+
+```
+# CARD: leads table
+Type: record
+Status: LIVE
+What it is: The website's own database of every form submission — written
+  BEFORE any CRM attempt, by design, so no CRM outage loses a lead. One
+  person is many rows (one per submission) but one CRM contact (⚠
+  naming-collisions: a row is not a contact). The distinct-guide count
+  that mints `multi-guide` is computed HERE, not in the CRM.
+Source: the site's database, `leads` table; schema in the repo.
+Moves when: every submission inserts; the sync flips a row's synced flag.
+Hits: `multi-guide` computation; the sync-problem queue (unsynced rows =
+  the retry list); future conversion analytics (kept clean of test rows).
+Does not hit: CRM contact counts or campaign state — it records what
+  happened on the website, not what automation did about it.
+```
+
+## Card: PAI-Manual-Nurture (the supreme override)
+
+```
+# CARD: PAI-Manual-Nurture
+Type: state-tag
+Status: LIVE (test 5, 2026-08-14: a tagged contact submitted a guide form —
+  enrichment ran, zero enrollment, zero email)
+What it is: A human is personally working this lead. Hard stop for ALL
+  automation — nothing overrides it, including new downloads. Applied by
+  hand; roster membership lives in the vault's manual-nurture roster.
+Source: the tag on contact records; vault state-machine spec (row 1).
+Moves when: a human adds or removes it. Nothing else may touch it.
+Hits: every trigger in the territory (all six exclude it); the roster doc.
+Does not hit: enrichment — a tagged contact's downloads still write tags
+  and notes (robots stay polite, just silent). And removal does NOT
+  re-open intro automation for roster members: they also carry
+  `PAI-Nurture-Completed`, the permanent inoculation. Two fences, one law.
+```
 
 ## Card: multi-guide (the collision anchor)
 
@@ -206,8 +298,10 @@ Does not hit: PAI state tags or triggers — alerts and campaigns share no
 **The change:** a sixth guide is coming (a "Buy Now or Wait" magnet). The
 builder — likely a model — wants a sixth intro campaign.
 
-**Walk:** catalog → lead-magnet-tags card → its Hits name the pipeline and
-the trigger exclusions; open those two cards. The map now says:
+**Walk:** catalog → the single-guide-campaigns card (the new campaign is a
+sixth instance of that shape) → its card names the trigger exclusions and
+the Day-2 clock; its trigger fuel comes from the capture pipeline, so open
+that card too. Two cards later, the map says:
 
 - **Hits:** the capture pipeline (a new magnet slug must be mapped or the
   tag is never written); the leads-table distinct-guide computation (guide
