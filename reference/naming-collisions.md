@@ -17,8 +17,8 @@ bundle exists:
 
 A trigger exclusion that names the campaign instead of the input tag excludes
 a tag that exists on zero contacts — it compiles, saves, and protects nobody.
-This exact mistake was made by the system's own builder, on build day, with
-the docs open. A cold model gets no benefit of the doubt.
+The campaign name is never written onto a contact; only the input tag is.
+A cold model gets no benefit of the doubt.
 
 ## "Hashtag" vs "tag" — one word, two stores
 

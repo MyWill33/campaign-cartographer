@@ -22,16 +22,30 @@ Templates — ⚠ see naming-collisions)
 - `PAI — Buyer Starter Kit` · `PAI — STR Checklist` · `PAI — Location Match`
   · `PAI — Condo vs House` · `PAI — Risk & Insurance` — five single-guide
   intro drips, one shape × five → CARDED (one card covers the five)
-- `PAI — Multi-Guide` — the bundle intro drip → CARDED
-- Null badge shells (one per state tag, zero actions) → CARDED
+- `PAI — Multi-Guide` — the bundle intro drip for 2+-guide contacts; enrolls
+  once per contact ever, its own state tags gate re-entry → uncarded (truth:
+  kvCore → Marketing → Smart Campaigns → "PAI — Multi-Guide"; sequence copy
+  in the vault sequences doc, Sequence 6)
+- Null badge shells (one per state tag, zero actions) — they send nothing and
+  stop nothing; a contact's STATE shows in the campaign column → uncarded
+  (truth: the kvCore campaign list, shells named for their state tags)
+- `PAI — Quarterly Keel` — the planned long-nurture bucket, named in the
+  conversation-transition card's Hits line → uncarded and NOT BUILT: specced
+  only (truth: the vault's lead-nurture skill, Phase 2). A wish, not a
+  machine. A builder who leans on it is building against wiring that does
+  not exist.
 
 **State tags** (govern what automation MAY do; never written by the website)
 - `PAI-Manual-Nurture` — supreme override → CARDED
-- `PAI-Nurture-Completed` — permanent resolver → CARDED
+- `PAI-Nurture-Completed` — permanent resolver; stamped at natural Day-11
+  completion AND at every conversation transition; every intro trigger
+  excludes it → uncarded (truth: vault state-machine spec §State Machine,
+  transitions 1–2; the tag itself on contact records)
 - `PAI-Conversation-Active` — transition marker → uncarded; its life is fully
   described in the conversation-transition ritual card below
 - `PAI-Multi-Guide-Active` / `-Completed` — bundle sub-state, written and
-  consumed by the Multi-Guide campaign → uncarded; see that campaign's card
+  consumed by the Multi-Guide campaign → uncarded; see that campaign's
+  catalog pointer above
 - `PAI-Transaction-Active` / `PAI-Past-Client` — representation & post-close
   → uncarded (no transaction has exercised them yet; truth: vault state-machine
   spec §State Machine, transitions 4–5)
@@ -46,7 +60,11 @@ Templates — ⚠ see naming-collisions)
 
 **Pipeline & records**
 - Website capture pipeline (forms → leads table → CRM sync) → CARDED
-- The leads table — system of record → CARDED
+- The leads table — system of record; written before any CRM attempt, and
+  where the distinct-guide count that mints `multi-guide` is computed →
+  uncarded (truth: the site's database, `leads` table; schema in the repo)
+- The sync-problem queue — leads rows flagged unsynced; the retry list →
+  uncarded (truth: the leads table's synced flag)
 - The Dispatch audience (an email-platform segment fed by an opt-in checkbox)
   → uncarded (truth: the newsletter client code; one operational rule — its
   membership count gates the first newsletter send)
@@ -56,7 +74,7 @@ Templates — ⚠ see naming-collisions)
 - State-machine spec, the 18 intro emails (copy v2.0), build checklist,
   six-tests run sheet, manual roster → uncarded; these ARE sources — cards
   cite them, so carding them would be photocopying the photocopier
-  (truth: `operations/workflows/` in the owner's vault)
+  (truth: `operations/docs/` and `operations/output/` in the owner's vault)
 
 **Ghosts and leftovers** — CARDED below. Every territory has them; mapping
 them is the difference between a map and a brochure.
@@ -79,12 +97,15 @@ Source: kvCore → Marketing → Smart Campaigns (the five `PAI — *` singles);
 Moves when: a contact GAINS its trigger tag while carrying none of:
   `PAI-Manual-Nurture`, `PAI-Conversation-Active`, `PAI-Nurture-Completed`,
   `multi-guide`. Tags that pre-date campaign activation NEVER fire it.
-Hits: its end action writes the resolver tag other triggers read; its
-  enrollee appears in the Day-2 send clock (~48h from enrollment moment).
+Hits: the capture pipeline — its trigger fuel; a magnet slug that is not
+  mapped there means the tag is never written and this machine never runs.
+  Its end action writes the resolver tag other triggers read; its enrollee
+  appears in the Day-2 send clock (~48h from enrollment moment).
 Does not hit: its four siblings (a contact enrolls in the matching one
   only) and any already-running enrollment (nothing evicts — removal is
   manual). ⚠ exclusions must name the INPUT TAG `multi-guide`, not the
-  campaign — the builder's own build-day mistake.
+  campaign `PAI — Multi-Guide`; the campaign name is not present on
+  contacts and therefore excludes nobody.
 ```
 
 ## Card: the capture pipeline (where nouns are born)
@@ -106,25 +127,6 @@ Hits: input tags on contacts (its output IS the trigger fuel); the leads
   table; the sync-problem queue (rows flagged unsynced).
 Does not hit: STATE tags — the pipeline never writes `PAI-*`, by law.
   That namespace boundary is the whole state machine's integrity.
-```
-
-## Card: the leads table (system of record)
-
-```
-# CARD: leads table
-Type: record
-Status: LIVE
-What it is: The website's own database of every form submission — written
-  BEFORE any CRM attempt, by design, so no CRM outage loses a lead. One
-  person is many rows (one per submission) but one CRM contact (⚠
-  naming-collisions: a row is not a contact). The distinct-guide count
-  that mints `multi-guide` is computed HERE, not in the CRM.
-Source: the site's database, `leads` table; schema in the repo.
-Moves when: every submission inserts; the sync flips a row's synced flag.
-Hits: `multi-guide` computation; the sync-problem queue (unsynced rows =
-  the retry list); future conversion analytics (kept clean of test rows).
-Does not hit: CRM contact counts or campaign state — it records what
-  happened on the website, not what automation did about it.
 ```
 
 ## Card: PAI-Manual-Nurture (the supreme override)
@@ -165,69 +167,6 @@ Hits: enrollment eligibility everywhere — it is the trigger of
 Does not hit: any RUNNING campaign. Exclusions gate the door; they never
   evict (observed three times). Removal from a running campaign is a
   manual act. ⚠ naming-collisions: "Multi-Guide" is three nouns.
-```
-
-## Card: PAI-Nurture-Completed (the permanent resolver)
-
-```
-# CARD: PAI-Nurture-Completed
-Type: state-tag
-Status: LIVE (observed blocking re-enrollment, tests 4/6, 2026-08-14→17)
-What it is: The intro lifecycle is RESOLVED, permanently. A human
-  conversation counts as successful completion — this tag is stamped at
-  natural Day-11 completion AND at every conversation transition. It exists
-  so no robot ever re-introduces the owner to someone they have met.
-Source: vault state-machine spec (§State Machine, transitions 1–2); the tag
-  itself on contact records.
-Moves when: a campaign's end action stamps it, or a human stamps it during
-  the conversation ritual.
-Hits: every intro trigger (all six exclude it); Quarterly Keel eligibility
-  (a planned long-nurture REQUIRES it). Removing it re-opens a contact to
-  intro automation — that is almost never the intent.
-Does not hit: email delivery already in flight, and it does NOT mean "got
-  all the emails" (⚠ naming-collisions: Completed ≠ received-everything).
-```
-
-## Card: PAI — Multi-Guide (a sending machine)
-
-```
-# CARD: PAI — Multi-Guide
-Type: campaign
-Status: LIVE (auto-enrolled a real contact + auto-stamped its state tag,
-  observed 2026-08-14)
-What it is: The intro drip for 2+-guide contacts. Three emails (Day 2/6/11)
-  + a Day-0 action stamping `PAI-Multi-Guide-Active` + end actions swapping
-  Active→Completed and stamping `PAI-Nurture-Completed`. Enrolls ONCE per
-  contact ever — its own state tags gate re-entry.
-Source: kvCore → Marketing → Smart Campaigns → "PAI — Multi-Guide"; email
-  copy lives in the vault sequences doc (Sequence 6, copy v2.0).
-Moves when: a contact gains `multi-guide` and carries none of the five
-  exclusion tags; or a human manually enrolls/removes.
-Hits: its enrollee's single-guide campaign must be removed BY HAND (no
-  auto-replacement exists — see ghost card); its Day-0/end actions write
-  three state tags other machinery reads.
-Does not hit: contacts who already carry `PAI-Nurture-Completed` — a
-  returning reader gets a human note, never this machine.
-```
-
-## Card: the null badge shells (an honest invention)
-
-```
-# CARD: null badge shells
-Type: shell
-Status: LIVE (observed attaching on state-tag gain, 2026-08-14)
-What it is: One campaign per state tag, triggered by that tag, with ZERO
-  actions. They send nothing and stop nothing — they exist so a contact's
-  STATE is visible in the campaign column, and because a shell attaching
-  proves the automation sweep has visited that contact (a free sweep-timing
-  beacon).
-Source: kvCore campaign list (the shells named for their state tags).
-Moves when: their state tag is gained; the shell attaches on the next sweep.
-Hits: nothing. That is the point. (One planned exception: a Day-0 action
-  inside the Conversation-Active shell to automate a ritual step — if
-  added, that shell stops being a shell and needs a campaign card.)
-Does not hit: sending, pausing, excluding — a reader who treats a badge as
-  a sender will hunt for emails that never existed.
 ```
 
 ## Card: the conversation transition (a human component)
@@ -299,23 +238,22 @@ Does not hit: PAI state tags or triggers — alerts and campaigns share no
 builder — likely a model — wants a sixth intro campaign.
 
 **Walk:** catalog → the single-guide-campaigns card (the new campaign is a
-sixth instance of that shape) → its card names the trigger exclusions and
-the Day-2 clock; its trigger fuel comes from the capture pipeline, so open
-that card too. Two cards later, the map says:
+sixth instance of that shape). That card's **Hits** line names the capture
+pipeline, which is the only legal corridor out of it, so open that one card.
+Two cards in, the map says:
 
-- **Hits:** the capture pipeline (a new magnet slug must be mapped or the
-  tag is never written); the leads-table distinct-guide computation (guide
-  #6 counts toward `multi-guide` automatically — no change needed, but
-  verify); the new campaign's trigger (MUST carry all four cumulative
-  exclusions, including `NOT multi-guide` — the race fix); the new
-  campaign's end action (MUST stamp `PAI-Nurture-Completed`); the
-  Multi-Guide sequence's "read them in this order" email, which names the
-  guides (copy edit).
+- **Hits:** the capture pipeline (a new magnet slug must be mapped there or
+  the tag is never written, and the machine never runs); the distinct-guide
+  computation in the leads table (guide #6 counts toward `multi-guide`
+  automatically — no change needed, but verify); the new campaign's trigger
+  (MUST carry all four cumulative exclusions, including `NOT multi-guide` —
+  the race fix); the new campaign's end action (MUST stamp
+  `PAI-Nurture-Completed`).
 - **Does not hit:** the state-tag set (it is closed — a new guide is an
   input, not a state; do NOT mint `PAI-Buy-Now-Active`); existing contacts
   with `PAI-Nurture-Completed` (the new guide download enriches their
   record and starts NOTHING — returning readers get a human, not a robot);
   running enrollments (nothing about a new campaign touches them).
 
-Four cards opened. The builder knows every landing point of the change and
+Two cards opened. The builder knows every landing point of the change and
 the two wrong turns it was about to take. Stop.
